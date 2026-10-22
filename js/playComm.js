@@ -437,3 +437,17 @@ function updateProgress() {
 		// alert("게임이 완료되었습니다!");
 	}
 }
+
+/**
+ * 이전 페이지가 있는 경우 뒤로 가고, 없는 경우 창을 닫는 공통 함수
+ */
+function goTestOrClose() {
+    // history.length가 1보다 크고, 리퍼러(이전 페이지 주소)가 존재하는 경우 이전 페이지로 이동
+    if (window.history.length > 1 && document.referrer !== '') {
+        // window.history.back();
+		location.href = 'lockTest.html';
+    } else {
+        // 이전 페이지가 없으면 창 닫기 시도
+        window.close();
+    }
+}

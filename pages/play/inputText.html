@@ -78,7 +78,8 @@
 					"<div class='text-center mt-3'></div>")
 					.append(beforeButton); // 감싸는 div 생성 및 text-center 클래스 적용
 			beforeButton.on("click", function() {
-				location.href = 'lockTest.html';
+            	// location.href = 'lockTest.html';
+				goTestOrClose();
 			});
 			$("#result").after(buttonContainer);
 			$('#test-messege').show();

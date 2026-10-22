@@ -72,8 +72,7 @@
 
 			if (!checkCookieExists()) { // 쿠키 존재 안 하는 경우
 				$('.btn-reset').hide();
-				$('.btn-lock-test').show();
-				setGameName('HanselAndGretel');
+				$('.btn-lock-test').show();z
 			}else{
 				$('.btn-reset').show();
 				$('.btn-lock-test').hide();
@@ -157,12 +156,13 @@
             contentWrapper.append(content, inputContainer, resultMessage); // inputContainer를 contentWrapper에 추가
             openPopupDynamic("게임 초기화", contentWrapper);
             
-            // $('#pass-input').val('konny');
+            $('#pass-input').val('konny');
 	   	}
 	   	
 	   	// 자물쇠 테스트
 	   	function onClickLockTest(){
-	   		location.href = 'lockTest.html';
+			// location.href = 'lockTest.html';
+			goTestOrClose();
 	   	}
 	</script>
 </body>
