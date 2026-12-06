@@ -207,7 +207,8 @@
 		function setSuccess(){
 			$("#result").removeClass("alert-danger").addClass("alert-success").text(getPuzzleSuccessText()).slideDown();
 			isAnswerCorrect = true;
-			$("#myAudio")[0].play(); // 잠금 풀림 소리 재생
+			const unlockAudio = document.getElementById("myAudio");
+			if (unlockAudio) unlockAudio.play(); // 잠금 풀림 소리 재생
 
 			var currentStage = getGameStage();
 			if(currentStage % 2 === 0){

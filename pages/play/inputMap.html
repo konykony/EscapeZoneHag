@@ -142,7 +142,8 @@
 			$("#result-message").text(getPuzzleSuccessText()).removeClass("alert-danger").addClass("alert-success");
 // 			$(".lock-container").css({"background-image": "url(/img/lock/lock_02_off.png)"});
 			isAnswerCorrect = true;
-			$("#myAudio")[0].play(); // 잠금 풀림 소리 재생
+			const unlockAudio = document.getElementById("myAudio");
+			if (unlockAudio) unlockAudio.play(); // 잠금 풀림 소리 재생
 		}
 
 	    function handleButtonClick() {
