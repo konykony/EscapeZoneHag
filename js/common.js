@@ -35,23 +35,61 @@ function isCurrentPage(pathNm) {
 	}
 }
 
-// 현재 페이지로 이동
-function goCurrentPage() {
-	var currentStage = getGameStage();
-	var currentPuzzle = getPuzzleData(currentStage);
-	if (currentStage == 0) { // 프롤로그 페이지로 이동
-		// location.href = getProloguePage();
-		location.href = "prologue.html"
-	} else if (currentStage > getPuzzleDataLength()) {// 마지막 퍼즐을 마친 경우
-		location.href = "final.html"
-	} else if (currentPuzzle != null) {
-		setGameStage(currentStage);
-		location.href = currentPuzzle.lock;
+// 저장된 참가자 진행 상태에 해당하는 페이지를 찾는다. 유효하지 않으면 null.
+function getCurrentPlayerPage() {
+	if (typeof puzzleData === "undefined" || !checkGameDataExists()) return null;
+	if (puzzleData.gameId === "0505" && !isStagePreviewMode()) {
+		migrate0505StageLayout();
+		migrate0505StoryLayout();
 	}
+	const stage = getGameStage();
+	const lastStage = getPuzzleDataLength();
+	if (!Number.isInteger(stage) || stage < 0 || stage > lastStage + 1) return null;
+	if (getEndTimeCookie() != null) return stage === lastStage + 1 ? "final.html" : null;
+	if (stage === lastStage + 1) return null;
+	if (stage !== 0 && (getStartTimeCookie() == null || isNaN(getStartTime().getTime()))) return null;
+	if (puzzleData.gameId === "0505") {
+		const pendingScene = getGameStorageValue('ez0505PendingScene');
+		const expectedStage = { intro: 0, forest: 4, candy: 8, ending: lastStage }[pendingScene];
+		if (pendingScene && stage === expectedStage) return 'storyScene.html?scene=' + pendingScene;
+		if (pendingScene) removeGameStorageValue('ez0505PendingScene');
+		if (stage === 0) {
+			setGameStorageValue('ez0505PendingScene', 'intro');
+			return 'storyScene.html?scene=intro';
+		}
+	}
+	if (stage === 0) return 'prologue.html';
+	const puzzle = getPuzzleData(stage);
+	return puzzle && puzzle.stage === stage && puzzle.lock ? puzzle.lock : null;
+}
+
+// 현재 참가자 단계로 이동. 진행 정보가 잘못됐으면 공통 오류 페이지로 보낸다.
+function goCurrentPage() {
+	const page = getCurrentPlayerPage();
+	if (page) location.replace(page);
+	else goErrorPage();
 }
 
 // 다음 페이지로 이동
 function goNextPage() {
+	if (isStagePreviewMode()) {
+		const nextStage = getGameStage() + 1;
+		const nextPuzzle = getPuzzleData(nextStage);
+		if (nextPuzzle != null) {
+			if (get0505TestModeState()) set0505TestModeState(nextStage);
+			location.href = nextPuzzle.lock + "?mode=preview&stage=" + nextStage;
+		}
+		return;
+	}
+	if (typeof puzzleData !== "undefined" && puzzleData.gameId === "0505") {
+		const stage = getGameStage();
+		const scene = {0: 'intro', 4: 'forest', 8: 'candy', 13: 'ending'}[stage];
+		if (scene && !window.location.pathname.endsWith('/storyScene.html')) {
+			setGameStorageValue('ez0505PendingScene', scene);
+			location.href = 'storyScene.html?scene=' + scene;
+			return;
+		}
+	}
 
 	var currentStage = getGameStage();
 	if (isCurrentPage("prologue.html") && currentStage == 0 && (isNaN(getStartTime()) || getStartTimeCookie() == null)) { // 프롤로그 페이지인 경우
@@ -68,6 +106,12 @@ function goNextPage() {
 		setStageStartTime(); // 스테이지 시작 시간 추가
 		location.href = nextPuzzle.lock;
 	}
+}
+
+function finish0505StoryScene() {
+	removeGameStorageValue('ez0505PendingScene');
+	if (getGameStage() === 0 && (isNaN(getStartTime()) || getStartTimeCookie() == null)) setStartTime();
+	goNextPage();
 }
 
 // 신나는 이모티콘 보여주기 페이지로 이동
@@ -128,47 +172,22 @@ function changeHintValue(hintIndex, hintKey, newValue) {
 	}
 }
 
-// JSON을 쿠키에 저장하는 함수
-function setJsonToCookie(cookieName, jsonData) {
-	const jsonString = JSON.stringify(jsonData);
-	//	document.cookie = cookieName + "=" + encodeURIComponent(jsonString) + "; path=/";
-
-	const domain = window.location.hostname;
-	Cookies.remove(cookieName, { domain: domain });
-	Cookies.set(cookieName, encodeURIComponent(jsonString), { expires: expiresDay });
-	console.log("JSON 데이터가 쿠키에 저장되었습니다:", cookieName);
+// JSON을 기기 저장소에 저장하는 함수
+function setJsonToStorage(storageKey, jsonData) {
+	setGameStorageValue(storageKey, JSON.stringify(jsonData));
 }
 
-// 쿠키에 저장된 JSON을 가져와서 JSON 객체로 변환하는 함수
-function getJsonFromCookie(cookieName) {
-	//	const name = cookieName + "=";
-	//	const decodedCookie = decodeURIComponent(document.cookie);
-	const cookie = Cookies.get(cookieName);
-	const decodedCookie = decodeURIComponent(cookie);
+// 기기 저장소의 JSON을 객체로 변환하는 함수
+function getJsonFromStorage(storageKey) {
+	const storedJson = getGameStorageValue(storageKey);
+	if (storedJson == null) return null;
 	try {
-		return JSON.parse(decodedCookie);
+		return JSON.parse(storedJson);
 	} catch (error) {
 		return null;
 	}
-	//	const ca = decodedCookie.split(';');
-	//	for (let i = 0; i < ca.length; i++) {
-	//		let c = ca[i];
-	//		while (c.charAt(0) === ' ') {
-	//			c = c.substring(1);
-	//		}
-	//		if (c.indexOf(name) === 0) {
-	//			const jsonString = c.substring(name.length, c.length);
-	//			try {
-	//				return JSON.parse(jsonString);
-	//			} catch (error) {
-	//				console.error("쿠키에서 JSON 파싱 오류:", error);
-	//				return null;
-	//			}
-	//		}
-	//	}
 }
-
-// 쿠키이름, index, key를 이용해 값 가져오기
+// 힌트 데이터에서 index와 key로 값 가져오기
 function getValueByIndexAndKey(jsonData, index, key) {
 
 	// index가 유효한지 확인
@@ -188,7 +207,7 @@ function getValueByIndexAndKey(jsonData, index, key) {
 	}
 }
 
-// hint사용여부 json 초기값을 cookie에 저장하기
+// 힌트 사용 여부 초기값을 기기 저장소에 저장하기
 function initHintUsed() {
 	const hintArray = [];
 	for (let i = 0; i < hintConData.hint.length; i++) {
@@ -199,25 +218,25 @@ function initHintUsed() {
 		});
 	}
 	const hintNumData = {"hint" : hintArray};
-	setJsonToCookie('ezHintData', hintNumData);
+	setJsonToStorage('ezHintData', hintNumData);
 }
 
-// hint사용여부 json을 cookie에서 가져오기
+// 힌트 사용 여부를 기기 저장소에서 가져오기
 function getHintUsed() {
-	return getJsonFromCookie('ezHintData');
+	return getJsonFromStorage('ezHintData');
 }
 
-// 힌트 사용하면 json 값 변경 후 쿠키에 다시 저장
+// 힌트 사용 여부를 변경 후 기기 저장소에 다시 저장
 function setHintUsed(jsonData, index, key, obj) {
 	if (jsonData.hint[index] && jsonData.hint[index].hasOwnProperty(key)) {
 		jsonData.hint[index][key] = "Y";
-		setJsonToCookie('ezHintData', jsonData);
-		$(obj).removeClass('btn-outline-secondary').addClass('btn-primary');
+		setJsonToStorage('ezHintData', jsonData);
+		$(obj).prop('disabled', false).removeClass('is-locked is-available btn-outline-secondary').addClass('is-used btn-primary');
 		console.log("JSON 데이터 변경:", jsonData);
 	}
 }
 
-// hint 사용여부 쿠키에서 확인한 뒤 버튼에 사용여부 체크하기
+// 저장된 힌트 사용 여부에 따라 버튼 상태 표시
 function setInitHintUsed() {
 	var currentHintUsed = getHintUsed();
 	const currentStage = getGameStage();
@@ -242,7 +261,7 @@ function setInitHintUsed() {
 function setHintBtnUsed(level) {
 	$('.hint-area .hint-levels .btn').each(function() {
 		if ($(this).attr('data-hint-level') == level) {
-			$(this).removeClass('btn-outline-secondary').addClass('btn-primary');
+			$(this).prop('disabled', false).removeClass('is-locked is-available btn-outline-secondary').addClass('is-used btn-primary');
 		}
 		//        // 현재 버튼에 'btn' 클래스를 가지고 있는지 확인
 		//        if ($(this).hasClass('btn-primary')) {

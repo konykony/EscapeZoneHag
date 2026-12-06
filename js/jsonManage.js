@@ -11,6 +11,13 @@ function getCurrentPuzzleData(){
 	
 }
 
+// 문제를 풀었을 때 보여줄 이야기 결과 문구
+function getPuzzleSuccessText(){
+	const puzzle = getCurrentPuzzleData();
+	if (puzzleData.gameId === "0505" && getGameStage() > 1) return "정답입니다!";
+	return puzzle && puzzle.successText ? puzzle.successText : "정답입니다!";
+}
+
 function getPuzzleDataLength(){
 	return puzzleData.puzzle.length;
 }

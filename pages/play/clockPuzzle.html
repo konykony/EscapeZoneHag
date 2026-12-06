@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>벽시계 퍼즐 맞추기</title>
+	<link rel="stylesheet" href="../../lib/bootstrap-5.0.2-dist/css/bootstrap.min.css">
+	<link rel="stylesheet" href="../../css/common.css">
+	<link rel="stylesheet" href="../../css/head.css">
+	<style>
+		.clock-page { width: 100%; padding: 0 0 16px; }
+		.clock-panel { margin: 0; padding: 0; background: var(--game-cream); }
+		.clock-question { margin: 0 0 12px; font-size: 1rem; font-weight: 400; line-height: 1.5; }
+		.clock-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; width: min(100%, 440px); margin: 12px auto; padding: 1px; aspect-ratio: 1; background: var(--game-forest); touch-action: manipulation; }
+		.clock-tile { min-width: 0; border-radius: 0; background-repeat: no-repeat; background-size: 300% 300%; cursor: grab; touch-action: none; user-select: none; }
+		.clock-tile.is-dragging { cursor: grabbing; opacity: .55; }
+		.clock-tile.is-drop-target { outline: 3px solid var(--game-leaf); outline-offset: -3px; }
+		.clock-tile--ghost { position: fixed; z-index: 1200; top: 0; left: 0; pointer-events: none; opacity: .96; box-shadow: 0 8px 18px rgb(49 57 39 / 28%); will-change: transform; }
+		.clock-tile.is-selected { outline: 4px solid var(--game-leaf); outline-offset: -4px; }
+		.clock-tile.is-correct { border-color: var(--game-leaf); }
+		.clock-lock { width: 100%; text-align: center; }
+		.clock-digital-lock { width: min(100%, 260px); margin: 0 auto; padding: 14px; border-radius: 12px; background: var(--game-forest); }
+		.clock-lock-display { display: grid; min-height: 48px; place-items: center; margin-bottom: 12px; border-radius: 5px; background: #20271a; color: var(--game-cream); font-family: monospace; font-size: 1.5rem; font-weight: 700; letter-spacing: .3em; }
+		.clock-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+		.clock-key { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 5px; background: var(--game-cream); color: var(--game-forest); font-size: 1.05rem; font-weight: 700; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+		.clock-key:focus-visible { outline: 2px solid var(--game-olive); outline-offset: 2px; }
+		.clock-key--action { font-size: 1rem; }
+	</style>
+</head>
+<body>
+	<header></header>
+	<main>
+		<div class="container clock-page">
+			<section id="clock-puzzle-locked" class="clock-panel text-center" hidden>
+				<h1 class="h4">시계 조각을 먼저 모아 주세요</h1>
+				<p>1번 문제로 돌아가 시계 조각 9개를 모두 스캔해 주세요.</p>
+				<a class="btn btn-primary" href="clockCollect.html"><i class="bi bi-qr-code-scan me-2" aria-hidden="true"></i>시계 조각 모으기</a>
+			</section>
+			<section id="clock-puzzle-game" class="clock-panel" hidden aria-labelledby="clock-title">
+				<h1 id="clock-title" class="clock-question text-center"></h1>
+				<div id="clock-board" class="clock-board" role="group" aria-label="3 곱하기 3 벽시계 퍼즐"></div>
+				<p id="clock-puzzle-status" class="text-center mb-0" aria-live="polite">시계 그림을 완성해 주세요.</p>
+			</section>
+			<section id="clock-answer-panel" class="clock-lock" hidden>
+				<div>
+					<div class="clock-digital-lock">
+						<output id="clock-lock-display" class="clock-lock-display" aria-label="입력한 비밀번호" aria-live="polite">－－－－</output>
+						<div id="clock-keypad" class="clock-keypad" role="group" aria-label="숫자 키패드">
+							<button class="clock-key" type="button" data-digit="1">1</button>
+							<button class="clock-key" type="button" data-digit="2">2</button>
+							<button class="clock-key" type="button" data-digit="3">3</button>
+							<button class="clock-key" type="button" data-digit="4">4</button>
+							<button class="clock-key" type="button" data-digit="5">5</button>
+							<button class="clock-key" type="button" data-digit="6">6</button>
+							<button class="clock-key" type="button" data-digit="7">7</button>
+							<button class="clock-key" type="button" data-digit="8">8</button>
+							<button class="clock-key" type="button" data-digit="9">9</button>
+							<button class="clock-key clock-key--action" type="button" data-action="backspace" aria-label="마지막 숫자 지우기" title="마지막 숫자 지우기"><i class="bi bi-backspace" aria-hidden="true"></i></button>
+							<button class="clock-key" type="button" data-digit="0">0</button>
+							<button class="clock-key clock-key--action" type="button" data-action="clear" aria-label="입력한 숫자 모두 지우기" title="입력한 숫자 모두 지우기"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></button>
+						</div>
+					</div>
+				</div>
+				<p id="clock-answer-status" class="mt-3 mb-0" role="status" aria-live="polite"></p>
+			</section>
+		</div>
+	</main>
+	<footer></footer>
+	<div id="exciting"></div>
+	<script src="../../lib/jquery/dist/jquery.min.js"></script>
+	<script src="../../lib/bootstrap-5.0.2-dist/js/bootstrap.min.js"></script>
+	<script src="../../js/cookieManage.js"></script>
+	<script src="../../js/jsonManage.js"></script>
+	<script src="../../js/common.js"></script>
+	<script src="../../js/jsonData/0505.js"></script>
+	<script src="../../js/playComm.js"></script>
+	<script src="../../js/clockPuzzle.js"></script>
+</body>
+</html>

@@ -1,46 +1,34 @@
 
 footer {
-    background-color: #333;
-    color: white;
+	background-color: var(--game-cream);
+	color: var(--game-ink);
     text-align: center;
-    padding: 15px;
-    position: fixed; /* 화면 아래에 고정 */
+	padding: 0;
+    position: fixed;
+    z-index: 1050;
     bottom: 0;
-    left: 0;
+    left: 50%;
     width: 100%;
+    max-width: 600px;
+    transform: translateX(-50%);
 }
 
-main{margin-bottom: 100px;}
+main{margin-bottom: 0;}
 #div-exciting{
     display: none;
 }
 body {
-    padding: 0 15px 60px;
+    padding: 0 15px calc(72px + env(safe-area-inset-bottom));
     max-width: 600px;
     margin: 0 auto;
 }	
-  .user-name {
-    font-weight: bold;
-    cursor: pointer;
-  }
-
-.top-bar {
-    background-color: white;
-    padding: var(--bs-gutter-x, .75rem) 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #dee2e6;
-}
-
 .remaining-time-box {
-    background-color: #0d6efd; /* 파란색 배경 */
-    color: white;
+	background-color: var(--game-forest);
+    color: var(--game-cream);
     padding: 20px;
     border-radius: 10px;
     text-align: center;
-/* 		margin: 20px; */
-    margin:var(--bs-gutter-x, .75rem) 0;
+	margin: 8px 0 10px;
 }
 
 .remaining-time-box label {
@@ -60,15 +48,59 @@ body {
     font-weight: bolder;
 }
 
+.game-progress {
+    background-color: var(--game-line);
+}
+
+.game-progress .progress-bar {
+    background-color: var(--game-leaf);
+}
+
 .question-info {
-    margin-bottom: 10px;
+	margin: 0 0 12px;
     font-weight: bold;
 }
 
 
-.puzzle-place img{
-    width: 90%;
-    max-width: 460px;
+.puzzle-place {
+	width: 100%;
+	max-width: 460px;
+	margin: 12px auto 0;
+}
+
+main > .container,
+main > .container-fluid {
+	width: 100%;
+	max-width: 100%;
+	margin-right: 0;
+	margin-left: 0;
+	padding-right: 0;
+	padding-left: 0;
+}
+
+.puzzle-place img {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 460px;
+	margin: 0 auto 10px;
+	padding: 3px;
+	border: 1px solid var(--game-line);
+	border-radius: 4px;
+	background: transparent;
+}
+
+/* Keep the transparent canvas of the 0505 stage 6 artwork visible. */
+#puzzleImg[src*="puzzle06.png"] {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+}
+
+#puzzleImg[src*="puzzle09.png"] {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
 }
 
 .answer-input-group {
@@ -77,14 +109,14 @@ body {
 
 .answer-input {
     flex-grow: 1;
-    border: 1px solid #ced4da;
+    border: 1px solid var(--game-line);
     border-radius: 5px;
     padding: 10px;
 }
 
 .submit-button {
-    background-color: #0d6efd;
-    color: white;
+    background-color: var(--game-forest);
+    color: var(--game-cream);
     border: none;
     border-radius: 5px;
     padding: 10px 15px;
@@ -92,51 +124,127 @@ body {
 }
 
 .question-box {
-    border: 2px solid #0d6efd; /* 파란색 테두리 */
+    border: 2px solid var(--game-leaf);
     border-radius: 5px;
     margin: 20px;
     padding: 20px;
-    background-color: white;
+    background-color: var(--game-cream);
     min-height: 150px; /* 최소 높이 설정 */
 }
 
 .hint-area {
-    position: fixed;
-    bottom: 0;
-    left: 0;
+	position: relative;
     width: 100%;
-    background-color: white;
-    border-top: 1px solid #dee2e6;
-    padding: var(--bs-gutter-x, .75rem) 15px;
+    background-color: var(--game-cream);
+    border-top: 1px solid var(--game-line);
+	padding: 8px max(15px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(15px, env(safe-area-inset-left));
     flex-direction: column; /* 주축을 세로로 변경 */
     align-items: flex-start; /* 가로 방향 왼쪽 정렬 */
-    color: #333; /* 힌트 영역 기본 글자색 설정 */
+    color: var(--game-ink);
 }
 
 .hint-control {
-    color: #333; /* 힌트 보기 글자색 설정 */
-    margin-bottom: 10px; /* 힌트 보기와 힌트 단계 사이 간격 */
+    color: var(--game-ink);
+	margin-bottom: 2px; /* 힌트 제목과 단계 버튼 사이 간격 */
     font-weight: bold; /* 글꼴 굵게 설정 */
     text-align: left; /* 왼쪽 정렬 */
 }
 
 .hint-levels {
     display: flex; /* 힌트 단계를 가로로 정렬 */
-    gap: 10px; /* 버튼 사이 간격 */
+	gap: 6px; /* 버튼 사이 간격 */
     width: 100%; /* 부모 너비에 맞춰 가로로 확장 */
     align-items: flex-start; /* 내부 아이템 상단 정렬 */
 }
 
 .hint-level-button {
+	flex: 1;
+	min-height: 34px;
     font-size: 0.8rem; /* 버튼 텍스트 크기 조정 */
-    padding: 0.25rem 0.5rem; /* 버튼 패딩 조정 */
+    padding: 2px 4px; /* 버튼 패딩 축소 */
     border-radius: 5px; /* 버튼 모서리 둥글게 */
+	white-space: nowrap;
+}
+
+.hint-level-button:not(.is-available):not(.is-used) {
+	min-height: 42px;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	justify-content: center;
+	gap: 4px;
+}
+
+.hint-progress {
+	display: block;
+	width: 100%;
+	height: 4px;
+	border-radius: 999px;
+	background-color: var(--game-line);
+	overflow: hidden;
+}
+
+.hint-progress[hidden] {
+	display: none !important;
+}
+
+.hint-progress-fill {
+	display: block;
+	width: 0;
+	height: 100%;
+	border-radius: inherit;
+	background-color: var(--game-leaf);
+	transition: width 0.8s linear;
+}
+
+.hint-level-button.btn-outline-secondary {
+	border: 1px solid var(--game-forest);
+	background-color: var(--game-cream);
+	color: var(--game-forest);
+}
+
+.hint-level-button.btn-outline-secondary:hover {
+	border-color: var(--game-forest);
+	background-color: var(--game-cream);
+	color: var(--game-forest);
+}
+
+.hint-level-button.is-locked {
+	border-color: var(--game-line);
+	background-color: var(--game-cream);
+	color: var(--game-muted);
+	opacity: .6;
+	cursor: not-allowed;
+}
+
+.hint-level-button.is-available {
+	border: 1px solid var(--game-forest);
+	background-color: var(--game-cream);
+	color: var(--game-forest);
+}
+
+.hint-level-button.is-available:hover {
+	border-color: var(--game-forest);
+	background-color: var(--game-cream);
+	color: var(--game-forest);
+}
+
+.hint-level-button.is-used {
+	border-color: var(--game-forest) !important;
+	background-color: var(--game-forest) !important;
+	color: var(--game-cream) !important;
+}
+
+.hint-level-button.btn-primary {
+	border-color: var(--game-forest) !important;
+	background-color: var(--game-forest) !important;
+	color: var(--game-cream) !important;
 }
 
 .hint-level-button.active {
-    background-color: #0d6efd; /* 활성 버튼 색상 */
-    color: white;
-    border-color: #0d6efd;
+	background-color: var(--game-forest);
+    color: var(--game-cream);
+	border-color: var(--game-forest);
 }
 #image-container {
     text-align: center;

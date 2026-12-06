@@ -2,15 +2,33 @@ let startTime = Date.now(); // 페이지 로드 시 시작 시간 기록
 
 $(document).ready(function() {
 	if(!checkTestMode()){ // 테스트모드가 아닌 경우
-		checkUserPage(); // 현재 페이지 확인
+		const stagePreview = isStagePreviewMode();
+		if(!stagePreview){
+			if(puzzleData.gameId === '0505'){
+				migrate0505StageLayout();
+				migrate0505StoryLayout();
+			}
+			if (!checkUserPage()) return; // 저장된 현재 문제로 이동하거나 오류 페이지 표시
+		}
 		setPuzzleImg();
-		initHeader();
-		initFooter();
-		setInitHintUsed();
-		initExciting();
+		if(stagePreview){
+			initStagePreviewControls();
+		}else{
+			initHeader();
+			initFooter();
+			setInitHintUsed();
+			initExciting();
+		}
 		// setJsonDataScript(function(){ // 스크립트가 로드 된 후 실행
 		// });
 	}else{ // 테스트모드 인 경우
+		$('body').addClass('lock-test-mode');
+		$('#beforeButton').each(function(){
+			this.textContent = '이전';
+			this.setAttribute('aria-label', '이전');
+			this.setAttribute('title', '이전');
+			this.classList.add('lock-test-back');
+		});
 		$('header').hide();
 		$('footer').hide();
 	}
@@ -94,13 +112,20 @@ function setUserStageInfo(){
 // 퍼즐 이미지
 function setPuzzleImg(){
 	const puzzle = getCurrentPuzzleData();
+	if(puzzleData.gameId === "0505"){
+		const image = document.getElementById("puzzleImg");
+		const content = document.getElementById("puzzleContent");
+		if(image && content && image.parentNode === content.parentNode){
+			image.parentNode.insertBefore(content, image);
+		}
+	}
 	if(puzzle.imgUrl != ""){
 		$("#puzzleImg").attr("src", puzzle.imgUrl);
 	}else{
 		$("#puzzleImg").hide();
 	}
 	if(puzzle.content != ""){
-		$("#puzzleContent").text(puzzle.content);
+		$("#puzzleContent").html(puzzle.content);
 	}else{
 		$("#puzzleContent").hide();
 	}
@@ -140,7 +165,7 @@ function showHint(hintLevel, obj) {
 		var hintContent = getValueByIndexAndKey(hintConData, currentStage-1, 'hint' + hintLevel);
         if (inputHintCode == hintVal) {
 //        	initCookieClear(adminPass);
-			$('#hintcode-message').text(hintContent);
+			$('#hintcode-message').html(hintContent);
 			$('#popup-title').text(hintLevel + '단계 힌트 조회');
 			$('#content-wrapper p').remove();
 			$('#input-container').remove();
@@ -152,7 +177,7 @@ function showHint(hintLevel, obj) {
             $('#hintcode-message').text('힌트코드를 입력해주세요.');
         }
     }
-    const eventButton = $('<button>').attr('id', 'event-button').attr('class','btn btn-primary ms-2').text('확인').click(executeEvent);
+    const eventButton = $('<button>').attr('id', 'event-button').attr('class','btn btn-primary ms-2').html('<i class="bi bi-check-lg me-1" aria-hidden="true"></i><span>확인</span>').click(executeEvent);
     const resultMessage = $('<div id="hintcode-message"></div>');
 
     inputContainer.append(nameInput, eventButton);
@@ -162,32 +187,26 @@ function showHint(hintLevel, obj) {
 
 // 열어 본 적 있는 힌트 보기
 function showExistHint(hintLevel){
-	var currentStage = getGameStage();
-	var currentHintUsed = getHintUsed();
-	var hintContent = getValueByIndexAndKey(hintConData, currentStage-1, 'hint' + hintLevel);
-	const content = $('<p>' + hintContent  + '</p>');
-	const title = hintLevel + '단계 힌트 조회';
-	openPopup(title, content);
+	const hintContent = getValueByIndexAndKey(hintConData, getGameStage()-1, 'hint' + hintLevel);
+	openPopup(`${hintLevel}단계 힌트 조회`, $('<p>').html(hintContent || '이 단계의 힌트가 없습니다.'));
 }
 
 // 현재 페이지 확인
 function checkUserPage() {
-	if(checkTestMode()){
-		return true;
-	}
-	if(getEndTimeCookie() != null){ // 게임이 끝난 경우
-		location.href = "/pages/play/Final.html";
-	}else if(isNaN(getStartTime()) || getStartTimeCookie() == null){ // 시작 한 적이 없는 경우(접속 url 잘못 입력)
+	if (checkTestMode() || isStagePreviewMode()) return true;
+	const page = getCurrentPlayerPage();
+	if (!page) {
 		goErrorPage();
+		return false;
 	}
-	var currentStage = getGameStage();
-	var currentPuzzle = getPuzzleData(currentStage);
-	if (currentPuzzle != null && !isCurrentPage("start.html")) {
-		var currentPuzzle = getPuzzleData(currentStage);
-		if (currentPuzzle.stage != currentStage) {
-			goErrorPage();
-		}
+	const target = new URL(page, location.href);
+	if (getGameStage() === 1 && page === 'clockCollect.html'
+		&& location.pathname === target.pathname && new URLSearchParams(location.search).has('piece')) return true;
+	if (location.pathname !== target.pathname || location.search !== target.search) {
+		location.replace(target.href);
+		return false;
 	}
+	return true;
 }
 
 // 페이지 테스트 인지 확인
@@ -200,6 +219,117 @@ function checkTestMode(){
 	}else{
 		return false;
 	}
+}
+
+function initStagePreviewControls(){
+	if (!isStagePreviewMode()) return;
+	if(document.getElementById('stage-preview-toolbar')) return;
+	const style = document.createElement('style');
+	style.textContent = `
+		body.stage-preview-mode { padding-top: 54px; }
+		#stage-preview-toolbar { position: fixed; z-index: 1090; inset: 0 0 auto; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 14px; color: var(--game-cream, #fdf4e8); background: var(--game-forest, #313927); box-shadow: 0 2px 8px rgb(49 57 39 / 22%); }
+		#stage-preview-toolbar span { font-size: .95rem; font-weight: 700; }
+		#stage-preview-toolbar a { white-space: nowrap; }
+	`;
+	document.head.appendChild(style);
+	document.body.classList.add('stage-preview-mode');
+	const toolbar = document.createElement('div');
+	toolbar.id = 'stage-preview-toolbar';
+	toolbar.innerHTML = `<span>${getGameStage()}번 문제 미리보기</span><a class="btn btn-sm btn-light" href="../test/0505-stage-test.html"><i class="bi bi-list me-1" aria-hidden="true"></i>테스트 목록</a>`;
+	document.body.prepend(toolbar);
+	toolbar.querySelector('a').addEventListener('click', clear0505TestModeState);
+	ensurePreviewPopup();
+
+	const previewFooter = document.querySelector('footer');
+	if(!previewFooter) return;
+	previewFooter.innerHTML = createHintAreaHtml();
+	const hintButtons = [...previewFooter.querySelectorAll('.hint-level-button')];
+	let nextHintLevel = 1;
+	hintButtons.forEach(button => {
+		const hintLevel = Number(button.dataset.hintLevel);
+		const isAvailable = hintLevel === nextHintLevel;
+		button.disabled = !isAvailable;
+		button.classList.toggle('is-locked', !isAvailable);
+		button.classList.toggle('is-available', isAvailable);
+		button.addEventListener('click', () => {
+			if (button.disabled || hintLevel > nextHintLevel) return;
+			showExistHint(hintLevel);
+			button.classList.remove('is-available', 'btn-outline-secondary');
+			button.classList.add('is-used', 'btn-primary');
+			if (hintLevel === nextHintLevel && nextHintLevel < hintButtons.length) {
+				nextHintLevel++;
+				const nextButton = hintButtons[nextHintLevel - 1];
+				nextButton.disabled = false;
+				nextButton.classList.remove('is-locked');
+				nextButton.classList.add('is-available');
+			}
+		});
+	});
+}
+
+function ensurePreviewPopup(){
+	if(document.getElementById('popup-overlay')) return;
+	const overlay = document.createElement('div');
+	overlay.id = 'popup-overlay';
+	overlay.innerHTML = '<div id="popup-content"><button id="popup-close-btn" class="close-button" type="button" aria-label="닫기" title="닫기"><i class="bi bi-x-lg" aria-hidden="true"></i></button><h4 id="popup-title"></h4><hr><div id="popup-inner-content"></div></div>';
+	document.body.appendChild(overlay);
+	overlay.querySelector('#popup-close-btn').addEventListener('click', closePopup);
+	overlay.addEventListener('click', event => {
+		if(event.target === overlay) closePopup();
+	});
+}
+
+function initLockModal(options){
+	if(checkTestMode()) return;
+	if(!options || !Array.isArray(options.contentSelectors)) return;
+	const lockElements = options.contentSelectors
+		.map(selector => document.querySelector(selector))
+		.filter(element => element);
+	const triggerAnchor = document.querySelector(options.triggerAfter || '#puzzle-contents');
+	if(lockElements.length === 0 || !triggerAnchor) return;
+
+	const modalId = `lock-modal-${options.stage || getGameStage()}`;
+	if(document.getElementById(modalId)) return;
+
+	const trigger = document.createElement('button');
+	trigger.type = 'button';
+	trigger.className = 'lock-modal-trigger';
+	trigger.innerHTML = '<i class="bi bi-lock" aria-hidden="true"></i><span></span>';
+	trigger.querySelector('span').textContent = options.triggerLabel || '자물쇠 풀기';
+	trigger.setAttribute('aria-haspopup', 'dialog');
+	trigger.setAttribute('aria-controls', modalId);
+	triggerAnchor.insertAdjacentElement('afterend', trigger);
+
+	const dialog = document.createElement('dialog');
+	dialog.id = modalId;
+	dialog.className = 'lock-modal';
+	dialog.setAttribute('aria-labelledby', `${modalId}-title`);
+	dialog.innerHTML = `<div class="lock-modal__header"><h2 class="lock-modal__title" id="${modalId}-title"></h2><button class="lock-modal__close" type="button" aria-label="닫기" title="닫기"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div><div class="lock-modal__body"></div>`;
+	dialog.querySelector('.lock-modal__title').textContent = options.modalTitle || '자물쇠';
+	const modalBody = dialog.querySelector('.lock-modal__body');
+	lockElements.forEach(element => modalBody.appendChild(element));
+	document.body.appendChild(dialog);
+
+	const closeButton = dialog.querySelector('.lock-modal__close');
+	trigger.addEventListener('click', () => {
+		if(typeof dialog.showModal === 'function') {
+			dialog.showModal();
+			document.body.classList.add('lock-modal-open');
+		}
+	});
+	closeButton.addEventListener('click', () => dialog.close());
+	dialog.addEventListener('click', event => {
+		if(event.target === dialog) dialog.close();
+	});
+	dialog.addEventListener('close', () => {
+		document.body.classList.remove('lock-modal-open');
+		trigger.focus();
+	});
+	if(isStagePreviewMode() || checkTestMode()) document.body.classList.add('lock-modal-preview');
+	window.closePuzzleLockModal = () => {
+		if(dialog.open) dialog.close();
+	};
+	return { trigger, dialog };
 }
 
 // 자물쇠 버튼 클릭하면 소리 재생
@@ -234,19 +364,28 @@ var randomIndex = Math.floor(Math.random() * imageCount) + 1;
 
 // 스테이지 끝나고 신나는 이미지 보여주기	
 function showExciting(){
-	$("#exciting").show();
-	$("header").hide();
-	$("main").hide();
-	$("footer").hide();
-	$("#div-exciting").css({
-		"display" : "flex",
-		"justify-content" : "center",
-		"align-items" : "center",
-		"min-height" : "100vh",
-	});
-	$("#div-exciting").show();
-
-	showRandomImageAndRedirect();
+	if(checkTestMode() || isStagePreviewMode()) return;
+	if (typeof puzzleData !== "undefined" && puzzleData.gameId === "0505") {
+		setTimeout(() => {
+			goNextPage();
+		}, 2000);
+		return;
+	}
+	setTimeout(() => {
+		if(typeof window.closePuzzleLockModal === 'function') window.closePuzzleLockModal();
+		$("#exciting").show();
+		$("header").hide();
+		$("main").hide();
+		$("footer").hide();
+		$("#div-exciting").css({
+			"display" : "flex",
+			"justify-content" : "center",
+			"align-items" : "center",
+			"min-height" : "100vh",
+		});
+		$("#div-exciting").show();
+		showRandomImageAndRedirect();
+	}, 1000);
 }
 
 function getRandomImageSource() {
@@ -281,7 +420,7 @@ function showRandomImageAndRedirect() {
    });
 
 	setTimeout(function() {
-		if (!checkTestMode()) { // 테스트 모드가 아닌 경우
+		if (!checkTestMode() && !isStagePreviewMode()) { // 실제 게임인 경우에만 다음 문제로 이동
 			goNextPage();
 		}
 	}, 2000);
@@ -289,16 +428,14 @@ function showRandomImageAndRedirect() {
 
 // fetch header load된 다음 실행
 function initHeader(){
+	if (document.querySelector('header .remaining-time-box')) return;
 	const headerHtml = `
-		<div class="top-bar">
-            <div id="userNameLink" class="user-name">사용자 이름</div>
-        </div>
         <div class="remaining-time-box">
             <label class="timelabel">플레이 시간</label>
             <!-- <div class="time" id="display">00:00:00</div> -->
           <div class="time" id="display"></div>
         </div>
-		<div class="progress mb-3">
+		<div class="progress game-progress mb-3">
                 <div id="gameProgress" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                     0%
                 </div>
@@ -309,7 +446,7 @@ function initHeader(){
         </audio>
         <div id="popup-overlay">
             <div id="popup-content">
-                <span id="popup-close-btn" class="close-button">&times;</span>
+                <button id="popup-close-btn" class="close-button" type="button" aria-label="닫기" title="닫기"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
                 <h4 id="popup-title"></h4>
                 <hr/>
                 <div id="popup-inner-content"></div>
@@ -322,11 +459,6 @@ function initHeader(){
 
 // header event 실행
 function initHeaderEvents(){
-	$('#userNameLink').text(getUserName() + '님');
-	
-	$('#userNameLink').click(function(){ // 이름 버튼 클릭
-		location.href = "start.html";
-	});
 	setUserStageInfo();
 
 	startTime = getStartTime(); // 페이지 로드 시 시작 시간 기록
@@ -338,30 +470,41 @@ function initHeaderEvents(){
 
 // fetch footer load된 다음 실행
 function initFooter(){
-	const footerHtml = `
-            <div class="hint-area">
-            <div class="hint-control text-left font-weight-bold">
-                힌트 보기 <i class="bi bi-question-circle"></i>
-            </div>
-            <div class="hint-levels">
-                <button type="button" data-hint-level="1" class="btn btn-outline-secondary btn-sm hint-level-button">1단계</button>
-                <button type="button" data-hint-level="2" class="btn btn-outline-secondary btn-sm hint-level-button">2단계</button>
-                <button type="button" data-hint-level="3" class="btn btn-outline-secondary btn-sm hint-level-button">3단계</button>
-            </div>
-        </div>
-        `;
-
-	$("footer").append(footerHtml);
+	if (checkTestMode() || isStagePreviewMode()) return;
+	if (document.querySelector('footer .hint-area')) return;
+	$("footer").append(createHintAreaHtml());
+	$('.hint-area .hint-level-button').prop('disabled', true).addClass('is-locked');
 	initFooterEvents();
+}
+
+function createHintAreaHtml(){
+	return `
+		<div class="hint-area">
+			<div class="hint-levels" role="group" aria-label="단계별 힌트">
+				<button type="button" data-hint-level="1" class="btn btn-outline-secondary btn-sm hint-level-button"><span>1단계 힌트</span><span class="hint-progress" role="progressbar" aria-label="1단계 힌트 해제까지 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="hint-progress-fill"></span></span></button>
+				<button type="button" data-hint-level="2" class="btn btn-outline-secondary btn-sm hint-level-button"><span>2단계 힌트</span><span class="hint-progress" role="progressbar" aria-label="2단계 힌트 해제까지 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="hint-progress-fill"></span></span></button>
+				<button type="button" data-hint-level="3" class="btn btn-outline-secondary btn-sm hint-level-button"><span>3단계 힌트</span><span class="hint-progress" role="progressbar" aria-label="3단계 힌트 해제까지 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="hint-progress-fill"></span></span></button>
+			</div>
+		</div>
+	`;
 }
 
 // footer event 실행
 function initFooterEvents(){
 	$('.hint-area .hint-levels .btn').click(function(){ // 힌트버튼 클릭
-		if($(this).hasClass('btn-primary')){ // 이미 사용한 버튼은 팝업 안 띄우기
-			showExistHint($(this).attr("data-hint-level"));
+		const hintLevel = parseInt($(this).attr('data-hint-level'), 10);
+		const hintState = getHintUsed();
+		const stageHintState = hintState && hintState.hint && hintState.hint[getGameStage() - 1];
+		const previousHintsOpened = Array.from({ length: hintLevel - 1 }, (_, index) => stageHintState && stageHintState['is' + (index + 1)] === 'Y').every(Boolean);
+		if(!previousHintsOpened) return;
+
+		if($(this).hasClass('is-used')){
+			showExistHint(hintLevel);
 		}else{
-			showHint($(this).attr("data-hint-level"), $(this));
+			if($(this).prop('disabled')) return;
+			showExistHint(hintLevel);
+			setHintUsed(getHintUsed(), getGameStage()-1, 'is' + hintLevel, this);
+			updateHintBtn();
 		}
 	});
 	$('#popup-close-btn').click(closePopup);
@@ -370,20 +513,35 @@ function initFooterEvents(){
 
 	updateHintBtn(); // 힌트 버튼 업데이트
 	// setInterval(updateDisplayTime, 60*1000); // 1분 간격으로 업데이트
-	setInterval(updateHintBtn, 10*1000); // 10초 간격으로 업데이트
+	setInterval(updateHintBtn, 1000);
 }
 
 // 힌트 버튼 업데이트트
 function updateHintBtn(){
-	$('.hint-area .hint-levels .btn').each(function(index, element) {
-		var hintLevel = parseInt($(this).attr("data-hint-level"));
+	const hintState = getHintUsed();
+	const currentStage = parseInt(getGameStage(), 10);
+	const stageHintState = hintState && hintState.hint && hintState.hint[currentStage - 1];
+	const timeDifferenceMs = Date.now() - getStageStartTime();
 
-		const currentTime = new Date(); // 현재 시간
-		const currentStage = parseInt(getGameStage());
-		const timeDifferenceMs = currentTime - getStageStartTime(); // 밀리초 단위 차이
-	
-		if(timeDifferenceMs > (hintLevel*3*60*1000)){ // 힌트레벨 X 3분
-			$(this).removeClass('btn-outline-secondary').addClass('btn-primary');
+	$('.hint-area .hint-levels .btn').each(function(index, element) {
+		const hintLevel = parseInt($(this).attr("data-hint-level"), 10);
+		const unlockAfterMinutes = hintLevel;
+		const previousHintsOpened = Array.from({ length: hintLevel - 1 }, (_, previousIndex) => stageHintState && stageHintState['is' + (previousIndex + 1)] === 'Y').every(Boolean);
+		const isTimeUnlocked = timeDifferenceMs >= unlockAfterMinutes * 60 * 1000;
+		const isUsed = $(this).hasClass('is-used');
+		const isAvailable = previousHintsOpened && isTimeUnlocked;
+		const progress = Math.min(100, Math.floor(timeDifferenceMs / (unlockAfterMinutes * 60 * 1000) * 100));
+		const progressBar = $(this).find('.hint-progress');
+		progressBar.find('.hint-progress-fill').css('width', progress + '%');
+		progressBar.attr('aria-valuenow', progress);
+		progressBar.prop('hidden', isUsed || isTimeUnlocked);
+
+		if(previousHintsOpened && isUsed){
+			$(this).prop('disabled', false);
+		}else if(isAvailable){
+			$(this).prop('disabled', false).removeClass('is-locked').addClass('is-available');
+		}else{
+			$(this).prop('disabled', true).removeClass('is-available').addClass('is-locked');
 		}
 	});
 }
@@ -403,7 +561,7 @@ function changeLockImg(obj, newBgIndex){
 // 진행상태 초기화
 function initProgress(){
 	const progressBarHTML = `
-            <div class="progress mb-3">
+            <div class="progress game-progress mb-3">
                 <div id="gameProgress" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                     0%
                 </div>

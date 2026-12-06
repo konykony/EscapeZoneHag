@@ -5,7 +5,6 @@
     <title>EscapeZone</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="stylesheet" href="../../lib/bootstrap-5.0.2-dist/css/bootstrap.min.css" />
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 	<link rel="stylesheet" href="../../css/common.css" />
 	<link rel="stylesheet" href="../../css/head.css" />
 <style>
@@ -22,7 +21,7 @@
       cursor: default; /* 숫자 버튼 클릭 비활성화 */
     	padding: 0;
     }
-    .container{
+    .stage10-lock{
 		width: 190px;
 		height: 230px;
 		background-image: url(../../img/lock/lock_08_on.png);
@@ -47,7 +46,7 @@
 			<img id="puzzleImg" class="w-100">
 			<div id="puzzleContent"></div>
 		</div>
-		<div class="container mt-3">
+		<div class="stage10-lock mt-3">
 			<div class="row justify-content-center mb-1">
 				<div class="col-2 text-center arrow-button" onclick="changeNumber(0, 1)">▲</div>
 				<div class="col-2 text-center arrow-button" onclick="changeNumber(1, 1)">▲</div>
@@ -69,14 +68,13 @@
 		</div>
 		<div class='text-center mt-3'>
 			<div class="" role="alert" id="result-message"></div>
-			<button id="beforeButton" class="btn btn-secondary ms-2 mt-3">이전</button>
+			<button id="beforeButton" class="btn btn-secondary btn-icon-only ms-2 mt-3" type="button" aria-label="이전 문제" title="이전 문제"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
 		</div>
 	</main>
     <footer></footer>
 	<div id="exciting"></div>
 	<script src="../../lib/jquery/dist/jquery.min.js"></script>
 	<script src="../../lib/bootstrap-5.0.2-dist/js/bootstrap.min.js"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/js-cookie/3.0.1/js.cookie.min.js"></script>
 	<script src="../../js/cookieManage.js"></script>
 	<script src="../../js/jsonManage.js"></script>
 	<script src="../../js/common.js"></script>
@@ -157,17 +155,14 @@
 
 	      resultMessage.removeClass('alert-success alert-danger alert-info').show();
 	      if (isCorrect) {
-			// $(".container").css("background-image", "url('../../img/lock/lock_08_off.png')").fadeIn(100);
-			changeLockImg($(".container"), "08");
+			// $(".stage10-lock").css("background-image", "url('../../img/lock/lock_08_off.png')").fadeIn(100);
+			changeLockImg($(".stage10-lock"), "08");
 // 	        resultMessage.addClass('alert-success').text("정답입니다!");
-			resultMessage.addClass("alert-success").text("정답입니다!").slideDown();
+			resultMessage.addClass("alert-success").text(getPuzzleSuccessText()).slideDown();
 	        isAnswerCorrect = true;
 			$("#myAudio")[0].play(); // 잠금 풀림 소리 재생
 			if (!checkTestMode()) { // 테스트 모드가 아닌 경우
-				setTimeout(() => {
-// 					goExcitingPage();
-					showExciting();
-				}, 1000);
+				showExciting();
 			}
 	      } else {
 // 	        resultMessage.addClass('alert-danger').text("틀렸습니다.");

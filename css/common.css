@@ -1,8 +1,24 @@
 @charset "UTF-8";
 @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;700&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css');
+
+:root {
+	--game-cream: #fdf4e8;
+	--game-forest: #313927;
+	--game-leaf: #6d954d;
+	--game-olive: #bec342;
+	--game-wood: #835229;
+	--game-flower: #f2491a;
+	--game-ink: #313927;
+	--game-muted: #6d715f;
+	--game-line: #d9d0bd;
+	--game-white: #fffdf9;
+}
 
 body {
     font-family: 'Google Sans', sans-serif;
+	background-color: var(--game-cream);
+	color: var(--game-ink);
 }
 img {
 	touch-action: manipulation; /*더블 탭 제스처로 인한 확대/축소를 방지*/
@@ -11,6 +27,57 @@ img {
 	outline: none;
 	box-shadow: none !important;
 	/* Bootstrap의 그림자 효과도 제거 (선택 사항) */
+}
+.btn-icon-only { display: inline-grid; min-width: 44px; min-height: 44px; place-items: center; padding: 6px; }
+.btn-icon-only:focus-visible { outline: 2px solid var(--game-olive); outline-offset: 2px; }
+
+/* 자물쇠 테스트에서만 입력 및 조작 컨트롤 크기를 통일 */
+body.lock-test-mode .answer-input,
+body.lock-test-mode #answer-input {
+	box-sizing: border-box;
+	height: 44px;
+	min-height: 44px;
+}
+body.lock-test-mode .submit-button,
+body.lock-test-mode #beforeButton,
+body.lock-test-mode .lock-test-back {
+	box-sizing: border-box;
+	height: 44px;
+	min-height: 44px;
+}
+body.lock-test-mode #beforeButton,
+body.lock-test-mode .lock-test-back {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	min-width: 0;
+	margin-left: 0;
+	padding: 0 20px;
+	border: 1px solid var(--game-forest) !important;
+	border-radius: 5px;
+	background-color: var(--game-white) !important;
+	color: var(--game-forest) !important;
+	font-weight: 600;
+}
+body.lock-test-mode #beforeButton:hover,
+body.lock-test-mode .lock-test-back:hover {
+	background-color: var(--game-cream) !important;
+}
+body.lock-test-mode #beforeButton:focus-visible,
+body.lock-test-mode .lock-test-back:focus-visible {
+	outline: 2px solid var(--game-leaf);
+	outline-offset: 2px;
+}
+body.lock-test-mode .move-button {
+	min-height: 44px;
+}
+body.lock-test-mode .image-button {
+	box-sizing: border-box;
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
 }
 
 .form-control:focus {
@@ -25,7 +92,7 @@ img {
 	/* Initially hidden */
 	position: fixed;
 	/* Stay in place */
-	z-index: 1;
+	z-index: 1100;
 	/* Sit on top */
 	left: 0;
 	top: 0;
@@ -42,31 +109,42 @@ img {
 	top: 50%;
 	left: 50%;
 	transform: translate(-50%, -50%);
-	background-color: #fefefe;
-	padding: 20px;
-	border: 1px solid #888;
+	background-color: var(--game-cream);
+	padding: 15px;
+	border: 1px solid var(--game-line);
 	width: 80%;
 	max-width: 500px;
 	border-radius: 5px;
 }
 
 .close-button {
-	color: #aaa;
+	display: grid;
+	width: 32px;
+	height: 32px;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: var(--game-muted);
 	float: right;
-	font-size: 28px;
+	font-size: 1rem;
 	font-weight: bold;
 	cursor: pointer;
-	line-height: .7em;
 }
 
 .close-button:hover,
 .close-button:focus {
-	color: black;
+	color: var(--game-forest);
 	text-decoration: none;
 }
+.close-button:focus-visible { outline: 2px solid var(--game-olive); outline-offset: 2px; }
 
 #popup-title {
 	margin-top: 0;
+	margin-bottom: .45rem;
+	font-size: 1.1rem;
+	font-weight: 700;
 }
 
 .w-460 {
@@ -74,24 +152,98 @@ img {
 }
 
 .nav-tabs .nav-link.active {
-	background-color: #6c757d;
-	color: white;
+	background-color: var(--game-forest);
+	color: var(--game-cream);
 	/* 선택된 탭의 텍스트 색상 (선택 사항) */
-	border-color: #dee2e6 #dee2e6 white;
+	border-color: var(--game-line) var(--game-line) var(--game-cream);
 	/* 하단 테두리 색상 변경 (선택 사항) */
 }
 
 .nav-link,
 .nav-link:focus,
 .nav-link:hover {
-	color: #6c757d;
+	color: var(--game-leaf);
 }
 
 body{
 	touch-action: pan-y; /* 세로 스크롤만 허용하고 확대/축소 막기 */
 }
 
+/* Shared lock modal used by selected 0505 stages. */
+dialog.lock-modal {
+	width: min(92vw, 440px);
+	max-width: calc(100vw - 24px);
+	max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+	margin: auto;
+	padding: 0;
+	border: 1px solid var(--game-line);
+	border-radius: 8px;
+	background: var(--game-cream);
+	color: var(--game-ink);
+	box-shadow: 0 8px 28px rgb(0 0 0 / 25%);
+	overflow: hidden;
+}
+
+dialog.lock-modal[open] { display: flex; flex-direction: column; }
+dialog.lock-modal::backdrop { background: rgb(49 57 39 / 58%); }
+.lock-modal__header { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--game-line); background: var(--game-cream); color: var(--game-ink); }
+.lock-modal__title { margin: 0; color: inherit; font-size: 1.05rem; font-weight: 700; }
+.lock-modal__close { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--game-muted); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.lock-modal__close:hover { background: var(--game-cream); color: var(--game-ink); }
+.lock-modal__close:focus-visible { outline: 2px solid var(--game-olive); outline-offset: 2px; }
+.lock-modal__body { display: flex; min-height: 0; flex-direction: column; align-items: center; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 16px; background: var(--game-cream); }
+.lock-modal-trigger { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; min-width: 150px; margin: 16px auto; padding: 10px 18px; border: 1px solid var(--game-forest); border-radius: 6px; background: var(--game-forest); box-shadow: 0 3px 10px rgb(49 57 39 / 18%); color: var(--game-cream); font-weight: 700; text-align: center; cursor: pointer; }
+.lock-modal-trigger[hidden] { display: none; }
+.lock-modal-trigger:hover { background: var(--game-leaf); border-color: var(--game-leaf); }
+.lock-modal-trigger:focus-visible { outline: 3px solid rgb(190 195 66 / 55%); outline-offset: 3px; }
+body.lock-modal-open { overflow: hidden; }
+
+@media (max-height: 520px) {
+	.lock-modal__body { padding-block: 6px 10px; }
+}
+
 button {
 	all: unset; /* 모든 브라우저 기본 스타일 제거 */
 	-webkit-appearance: none; /* 아이폰, 사파리 기본 스타일 제거 */
   }
+
+/* Shared Bootstrap controls follow the Hansel forest palette. */
+.btn-primary,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-primary:disabled {
+	--bs-btn-color: var(--game-cream);
+	--bs-btn-bg: var(--game-forest);
+	--bs-btn-border-color: var(--game-forest);
+	--bs-btn-hover-color: var(--game-cream);
+	--bs-btn-hover-bg: var(--game-leaf);
+	--bs-btn-hover-border-color: var(--game-leaf);
+	--bs-btn-active-color: var(--game-cream);
+	--bs-btn-active-bg: var(--game-leaf);
+	--bs-btn-active-border-color: var(--game-leaf);
+	--bs-btn-focus-shadow-rgb: 190, 195, 66;
+	background-color: var(--game-forest) !important;
+	border-color: var(--game-forest) !important;
+	color: var(--game-cream) !important;
+}
+.btn-primary:hover { background-color: var(--game-leaf) !important; border-color: var(--game-leaf) !important; }
+.btn-secondary {
+	--bs-btn-color: var(--game-forest);
+	--bs-btn-bg: var(--game-cream);
+	--bs-btn-border-color: var(--game-line);
+	--bs-btn-hover-color: var(--game-cream);
+	--bs-btn-hover-bg: var(--game-leaf);
+	--bs-btn-hover-border-color: var(--game-leaf);
+	--bs-btn-active-color: var(--game-cream);
+	--bs-btn-active-bg: var(--game-leaf);
+	--bs-btn-active-border-color: var(--game-leaf);
+	color: var(--game-forest) !important;
+	background-color: var(--game-cream) !important;
+	border-color: var(--game-line) !important;
+}
+.btn-secondary:hover { color: var(--game-cream) !important; background-color: var(--game-leaf) !important; border-color: var(--game-leaf) !important; }
+.btn-outline-secondary { --bs-btn-color: var(--game-leaf); --bs-btn-border-color: var(--game-leaf); --bs-btn-hover-bg: var(--game-leaf); --bs-btn-hover-border-color: var(--game-leaf); --bs-btn-active-bg: var(--game-leaf); --bs-btn-active-border-color: var(--game-leaf); }
+.btn-success { background-color: var(--game-forest) !important; border-color: var(--game-forest) !important; color: var(--game-cream) !important; }
+.btn-success:hover { background-color: var(--game-forest) !important; border-color: var(--game-forest) !important; }
+.form-control:focus { border-color: var(--game-leaf) !important; box-shadow: 0 0 0 .2rem rgb(109 149 77 / 22%) !important; }
+.game-lock-icon { width: 20px; height: 20px; flex: 0 0 20px; display: inline-block; vertical-align: middle; }

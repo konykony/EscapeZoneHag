@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>헨젤의 방탈출 문제 테스트</title>
+	<link rel="stylesheet" href="../../lib/bootstrap-5.0.2-dist/css/bootstrap.min.css">
+	<link rel="stylesheet" href="../../css/common.css">
+	<link rel="stylesheet" href="../../css/head.css">
+	<style>
+		:root {
+			--test-primary: #313927;
+			--test-primary-hover: #6d954d;
+			--test-ink: #313927;
+			--test-muted: #6d715f;
+			--test-line: #d9d0bd;
+		}
+		body { min-height: 100vh; color: var(--test-ink); background: #fdf4e8; }
+		.test-page { max-width: 560px; padding-top: 16px; padding-bottom: 20px; }
+		.test-intro {
+			margin-bottom: 12px !important;
+			padding: 2px 0 9px;
+			border-bottom: 1px solid var(--test-line);
+			text-align: center;
+		}
+		#test-title { margin-bottom: 5px; color: var(--test-primary); font-size: 1.45rem; font-weight: 700; }
+		.test-intro p { margin-inline: auto; color: var(--test-muted); font-size: .9rem; }
+		.stage-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+		.stage-card {
+			display: flex;
+			box-sizing: border-box;
+			width: 100%;
+			height: 44px;
+			min-height: 44px;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			padding: 5px 10px;
+			border: 1px solid var(--test-line);
+			border-radius: 5px;
+			background: var(--game-cream);
+			color: var(--test-ink);
+			text-align: left;
+			cursor: pointer;
+			transition: background-color .15s ease;
+		}
+		.stage-card:hover { background: var(--game-cream); border-color: #bec342; }
+		a.stage-card { text-decoration: none; }
+		.stage-card:hover .stage-card__number { color: var(--test-primary-hover); }
+		.stage-card:focus-visible { outline: 2px solid var(--test-primary); outline-offset: 2px; }
+		.stage-card__number { flex: 0 0 30px; color: var(--test-primary); font-size: .88rem; font-weight: 700; }
+		.stage-card__type { flex: 1; color: var(--test-muted); font-size: .84rem; text-align: right; }
+		.test-data-clear {
+			display: block;
+			margin: 0 0 10px auto;
+			padding: 4px 9px;
+			border: 1px solid var(--test-primary);
+			border-radius: 4px;
+			background: var(--test-primary);
+			color: var(--game-cream);
+			font-size: .78rem;
+		}
+		.test-data-clear:hover { border-color: var(--test-primary-hover); background: var(--test-primary-hover); color: var(--game-cream); }
+		.test-data-status { margin: -5px 0 10px; color: var(--test-muted); font-size: .82rem; text-align: right; }
+		.story-test { margin-top: 22px; }
+		.story-test h2 { margin-bottom: 8px; font-size: .95rem; font-weight: 700; }
+		.story-test .stage-card__number { flex-basis: 90px; }
+		@media (max-width: 380px) { .test-page { padding-inline: 14px; } }
+		@media (prefers-reduced-motion: reduce) { .stage-card { transition: none; } }
+	</style>
+</head>
+<body>
+	<main class="container test-page">
+		<section class="test-intro mb-4" aria-labelledby="test-title">
+			<h1 id="test-title" class="h3">헨젤의 방탈출 문제 테스트</h1>
+			<p class="mb-0">테스트할 문제를 선택해 주세요.</p>
+		</section>
+		<button id="test-data-clear" class="test-data-clear" type="button">테스트 데이터 삭제</button>
+		<p id="test-data-status" class="test-data-status" role="status" aria-live="polite" hidden></p>
+		<nav id="stage-test-list" class="stage-grid" aria-label="1번부터 13번 문제 테스트"></nav>
+		<section class="story-test" aria-label="이야기 장면 미리보기">
+			<h2>이야기 장면</h2>
+			<nav id="story-test-list" class="stage-grid"></nav>
+		</section>
+	</main>
+	<script src="../../lib/jquery/dist/jquery.min.js"></script>
+	<script src="../../js/cookieManage.js"></script>
+	<script src="../../js/jsonManage.js"></script>
+	<script src="../../js/common.js"></script>
+	<script src="../../js/jsonData/0505.js"></script>
+	<script src="../../js/test/0505-stage-test.js"></script>
+</body>
+</html>

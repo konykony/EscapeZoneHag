@@ -1,114 +1,106 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>자물쇠 테스트</title>
+    <title>자물쇠 테스트</title>
 	<link rel="stylesheet" href="../../lib/bootstrap-5.0.2-dist/css/bootstrap.min.css" />
+	<link rel="stylesheet" href="../../css/common.css" />
 	<style>
-        body {
-            font-family: sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding-top: 50px;
-            background-color: #f8f9fa;
-        }
+		body {
+			min-height: 100vh;
+			margin: 0;
+			padding: 24px 16px;
+			display: grid;
+			place-items: center;
+			background: var(--game-cream);
+		}
 
-        h1 {
-/*             margin-bottom: 30px; */
-            color: #343a40;
-            margin: 30px 0 50px;
-        }
+		.lock-test-panel {
+			width: min(100%, 500px);
+			padding: 24px;
+			background: var(--game-cream);
+			border: 0;
+			border-radius: 5px;
+		}
 
-        .lock-button {
-            background-color: #206c99; /* 이미지 버튼 색상과 유사하게 */
-            color: white;
-            padding: 15px 30px;
-            margin-bottom: 15px;
-            border: none;
-            border-radius: 10px;
-            font-size: 1.2em;
-            cursor: pointer;
-            width: 300px; /* 이미지 버튼 너비와 유사하게 */
-            text-align: center;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            transition: background-color 0.3s ease;
-        }
-        
-        #before{
-        	background-color:#6c757d;
-        }
+		.lock-test-panel h1 {
+			margin: 0 0 8px;
+			color: var(--game-forest);
+			font-size: 1.5rem;
+			font-weight: 700;
+		}
 
-        .lock-button:hover {
-            background-color: #1a5276;
-        }
+		.lock-test-panel p {
+			margin: 0 0 20px;
+			color: var(--game-muted);
+		}
 
-/*         #event-message { */
-/*             margin-top: 30px; */
-/*             font-size: 1.1em; */
-/*             color: #555; */
-/*             text-align: center; */
-/*         } */
-    </style>
+		.lock-test-list {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 10px;
+		}
+
+		.lock-test-button {
+			min-height: 48px;
+			border-color: var(--game-line);
+			background: var(--game-line);
+			color: var(--game-forest);
+			font-weight: 600;
+		}
+
+		.lock-test-button .game-lock-icon {
+			margin-right: 8px;
+		}
+
+		.lock-test-button:hover,
+		.lock-test-button:focus-visible {
+			border-color: var(--game-leaf);
+			background: var(--game-leaf);
+			color: var(--game-white);
+		}
+
+		.lock-test-button.back-button {
+			margin-top: 8px;
+			border-color: var(--game-line);
+			background: var(--game-line);
+			color: var(--game-forest);
+		}
+	</style>
 </head>
 <body>
-	<h1>자물쇠 테스트</h1>
-
-    <button id="textLock" class="lock-button">글자 입력 자물쇠</button>
-    <button id="numberLock" class="lock-button">숫자 입력 자물쇠</button>
-    <button id="alphabetLock" class="lock-button">영문 입력 자물쇠</button>
-    <button id="directionLock" class="lock-button">방향 자물쇠</button>
-    <button id="mapLock" class="lock-button">지도 자물쇠</button>
-    <button id="before" class="lock-button">이전 페이지</button>
-	<div id="scripts"></div>
-	<script src="../../lib/jquery/dist/jquery.min.js"></script>
-	<script src="../../lib/bootstrap-5.0.2-dist/js/bootstrap.min.js"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/js-cookie/3.0.1/js.cookie.min.js"></script>
-	<script src="../../js/cookieManage.js"></script>
-	<script src="../../js/jsonManage.js"></script>
-	<script src="../../js/common.js"></script>
-	<script src="../../js/jsonData/0505.js"></script>
-
-  	<script>
-		fetch("../layout/scripts.html")
-			.then(res => res.text())
-			.then(data => {
-				document.getElementById("scripts").innerHTML = data;
-		}).catch(error => console.error("Error loading script:", error));
-        $(document).ready(function() {
-            $("#textLock").click(function() {
-//                 $("#event-message").text("글자 입력 자물쇠 버튼이 클릭되었습니다.");
-                // 여기에 숫자 입력 자물쇠 관련 이벤트 처리 코드 작성
-                location.href = '../../pages/play/inputText.html?mode=test';
-            });
-            $("#numberLock").click(function() {
-//                 $("#event-message").text("숫자 입력 자물쇠 버튼이 클릭되었습니다.");
-                // 여기에 숫자 입력 자물쇠 관련 이벤트 처리 코드 작성
-                location.href = '../../pages/play/inputNumber.html?mode=test';
-            });
-
-            $("#alphabetLock").click(function() {
-//                 $("#event-message").text("영문 입력 자물쇠 버튼이 클릭되었습니다.");
-                // 여기에 영문 입력 자물쇠 관련 이벤트 처리 코드 작성
-                location.href = '../../pages/play/inputAlphabet.html?mode=test';
-            });
-
-            $("#directionLock").click(function() {
-//                 $("#event-message").text("방향 자물쇠 버튼이 클릭되었습니다.");
-                // 여기에 방향 자물쇠 관련 이벤트 처리 코드 작성
-                location.href = '../../pages/play/inputDirection.html?mode=test';
-            });
-
-            $("#mapLock").click(function() {
-//                 $("#event-message").text("지도 자물쇠 버튼이 클릭되었습니다.");
-                // 여기에 지도 자물쇠 관련 이벤트 처리 코드 작성
-                location.href = '../../pages/play/inputMap.html?mode=test';
-            });
-            $("#before").click(function() {
-                location.href = 'start.html';
-            });
-        });
-    </script>
+	<main class="lock-test-panel" aria-labelledby="page-title">
+		<h1 id="page-title">자물쇠 테스트</h1>
+		<p>확인할 자물쇠 종류를 선택하세요.</p>
+		<div class="lock-test-list">
+			<button id="textLock" class="btn lock-test-button" type="button"><img class="game-lock-icon" src="../../img/0505/lockIcon.svg" alt="" aria-hidden="true">글자 입력 자물쇠</button>
+			<button id="numberLock" class="btn lock-test-button" type="button"><img class="game-lock-icon" src="../../img/0505/lockIcon.svg" alt="" aria-hidden="true">숫자 입력 자물쇠</button>
+			<button id="alphabetLock" class="btn lock-test-button" type="button"><img class="game-lock-icon" src="../../img/0505/lockIcon.svg" alt="" aria-hidden="true">알파벳 입력 자물쇠</button>
+			<button id="directionLock" class="btn lock-test-button" type="button"><img class="game-lock-icon" src="../../img/0505/lockIcon.svg" alt="" aria-hidden="true">방향 자물쇠</button>
+			<button id="mapLock" class="btn lock-test-button" type="button"><img class="game-lock-icon" src="../../img/0505/lockIcon.svg" alt="" aria-hidden="true">지도 자물쇠</button>
+			<button id="before" class="btn lock-test-button back-button" type="button">시작 화면으로</button>
+		</div>
+	</main>
+	<script>
+		document.getElementById('textLock').addEventListener('click', () => {
+			location.href = 'inputText.html?mode=test';
+		});
+		document.getElementById('numberLock').addEventListener('click', () => {
+			location.href = 'inputNumber.html?mode=test';
+		});
+		document.getElementById('alphabetLock').addEventListener('click', () => {
+			location.href = 'inputAlphabet.html?mode=test';
+		});
+		document.getElementById('directionLock').addEventListener('click', () => {
+			location.href = 'inputDirection.html?mode=test';
+		});
+		document.getElementById('mapLock').addEventListener('click', () => {
+			location.href = 'inputMap.html?mode=test';
+		});
+		document.getElementById('before').addEventListener('click', () => {
+			location.href = 'start.html';
+		});
+	</script>
 </body>
 </html>

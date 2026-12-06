@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>벽시계 조각 모으기</title>
+	<link rel="stylesheet" href="../../lib/bootstrap-5.0.2-dist/css/bootstrap.min.css">
+	<link rel="stylesheet" href="../../css/common.css">
+	<link rel="stylesheet" href="../../css/head.css">
+	<style>
+		.clock-page { padding: 0 0 16px; }
+		.clock-panel { width: 100%; padding: 0; background: var(--game-cream); text-align: center; }
+		.clock-story { margin: 0 0 12px; font-size: 1rem; line-height: 1.5; text-align: left; }
+		.clock-collection { width: min(100%, 280px); margin: 18px auto 0; padding: 12px 10px; border: 1px solid var(--game-line); border-radius: 12px; background: var(--game-white); }
+		.clock-count { margin: 0 0 10px; color: var(--game-forest); font-size: 1.5rem; font-weight: 700; }
+		.clock-piece-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: min(100%, 224px); margin: 0 auto; padding: 0; list-style: none; }
+		.clock-piece { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 1px solid var(--game-line); border-radius: 50%; background: var(--game-cream); color: var(--game-muted); font-size: .85rem; }
+		.clock-piece.is-collected { border-color: var(--game-leaf); background: var(--game-leaf); color: var(--game-white); font-weight: 700; }
+		.clock-camera-button { display: flex; width: min(100%, 210px); min-height: 44px; align-items: center; justify-content: center; margin: 0 auto; font-weight: 700; }
+		.clock-camera-fallback { max-width: 100%; margin: 8px auto 0; color: var(--game-muted); font-size: .82rem; line-height: 1.5; }
+		.clock-camera-fallback[hidden] { display: none; }
+		.clock-status { display: none; margin: 16px 0 0; font-size: .95rem; line-height: 1.5; }
+		.clock-status.is-visible { display: block; }
+		.clock-scanner[hidden] { display: none; }
+		.clock-scanner { position: fixed; z-index: 1200; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); background: var(--game-forest); color: var(--game-cream); }
+		.clock-scanner__top { display: flex; width: min(100%, 420px); align-items: center; justify-content: space-between; }
+		.clock-scanner__title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+		.clock-scanner__close { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgb(253 244 232 / 45%); border-radius: 50%; background: transparent; color: var(--game-cream); }
+		.clock-scanner__close:focus-visible { outline: 2px solid var(--game-olive); outline-offset: 2px; }
+		.clock-viewfinder { position: relative; width: min(100%, 360px); max-height: 62vh; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid var(--game-cream); border-radius: 14px; background: #171a13; }
+		.clock-viewfinder video { display: block; width: 100%; height: 100%; object-fit: cover; }
+		body.clock-scanner-open { overflow: hidden; }
+	</style>
+</head>
+<body>
+	<header></header>
+	<main>
+		<div class="clock-page">
+			<section class="clock-panel" aria-label="시계 조각 찾기">
+				<p id="clock-story" class="clock-story"></p>
+				<button id="clock-camera-button" class="btn btn-primary clock-camera-button" type="button" aria-expanded="false" aria-controls="clock-scanner">
+					<i class="bi bi-qr-code-scan me-2" aria-hidden="true"></i><span>QR 스캔</span>
+				</button>
+				<p class="clock-camera-fallback" hidden></p>
+				<div class="clock-collection">
+					<div id="clock-count" class="clock-count" aria-live="polite">모은 조각 0 / 9</div>
+					<ol id="clock-piece-list" class="clock-piece-list" aria-label="시계 조각 수집 현황"></ol>
+				</div>
+				<p id="clock-status" class="clock-status" role="status" aria-live="polite"></p>
+				<button id="clock-next-stage" class="btn btn-success btn-lg w-100 mt-3" type="button" hidden><i class="bi bi-puzzle me-2" aria-hidden="true"></i>시계 퍼즐 맞추기</button>
+			</section>
+		</div>
+	</main>
+	<div id="clock-scanner" class="clock-scanner" hidden role="dialog" aria-modal="true" aria-labelledby="clock-scanner-title">
+		<div class="clock-scanner__top">
+			<h2 id="clock-scanner-title" class="clock-scanner__title">QR 코드 스캔</h2>
+			<button id="clock-camera-stop" class="clock-scanner__close" type="button" aria-label="카메라 닫기" title="닫기">
+				<i class="bi bi-x-lg" aria-hidden="true"></i>
+			</button>
+		</div>
+		<div class="clock-viewfinder"><video id="clock-camera-video" playsinline muted aria-label="카메라 영상"></video></div>
+	</div>
+	<footer></footer>
+	<div id="exciting"></div>
+	<script src="../../lib/jquery/dist/jquery.min.js"></script>
+	<script src="../../lib/bootstrap-5.0.2-dist/js/bootstrap.min.js"></script>
+	<script src="../../js/cookieManage.js"></script>
+	<script src="../../js/jsonManage.js"></script>
+	<script src="../../js/common.js"></script>
+	<script src="../../js/jsonData/0505.js"></script>
+	<script src="../../js/playComm.js"></script>
+	<script src="../../js/clockCollect.js"></script>
+</body>
+</html>

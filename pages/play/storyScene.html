@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>헨젤과 그레텔 이야기</title>
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/storyScene.css">
+</head>
+<body>
+  <main class="story-scene" aria-label="이야기 장면">
+    <div class="story-scene__image" id="story-image-a" aria-hidden="true"></div>
+    <div class="story-scene__image" id="story-image-b" aria-hidden="true"></div>
+    <div class="story-scene__shade"></div>
+    <div class="story-scene__top">
+      <span id="story-title"></span>
+      <div class="story-scene__tools">
+        <button type="button" id="story-mute" aria-label="음악 끄기" aria-pressed="true"><span class="story-music__icon" aria-hidden="true">♪</span><span>음악 <span id="story-mute-label">켜짐</span></span></button>
+        <button type="button" id="story-skip">건너뛰기</button>
+      </div>
+    </div>
+    <div class="story-scene__caption" id="story-caption" role="status" aria-live="polite"></div>
+    <div class="story-scene__audio-start" id="story-audio-start">
+      <div class="story-scene__loading" id="story-loading" role="status" aria-live="polite">
+        <span class="story-scene__spinner" id="story-spinner" aria-hidden="true"></span>
+        <span id="story-loading-text">이야기 준비 중…</span>
+      </div>
+      <div class="story-scene__start-actions" id="story-start-actions" hidden>
+        <button type="button" id="story-audio-play" hidden>이야기 시작</button>
+        <button type="button" id="story-start-silent" hidden>음악 없이 시작</button>
+      </div>
+    </div>
+    <div class="story-scene__end" id="story-end" hidden>
+      <button type="button" id="story-play">게임 시작</button>
+    </div>
+    <audio id="story-audio" preload="auto"></audio>
+  </main>
+  <script src="../../lib/jquery/dist/jquery.min.js"></script>
+  <script src="../../js/cookieManage.js"></script>
+  <script src="../../js/jsonManage.js"></script>
+  <script src="../../js/common.js"></script>
+  <script src="../../js/jsonData/0505.js"></script>
+  <script src="../../js/jsonData/0505-scenes.js"></script>
+  <script src="../../js/storyScene.js"></script>
+</body>
+</html>

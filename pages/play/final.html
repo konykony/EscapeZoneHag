@@ -7,7 +7,7 @@
 	<link rel="stylesheet" href="../../lib/bootstrap-5.0.2-dist/css/bootstrap.min.css" />
 	<style>
 		body {
-            background-color: #f8f9fa;
+            background-color: #fdf4e8;
             font-family: sans-serif;
             display: flex;
             justify-content: center;
@@ -16,7 +16,7 @@
             margin: 0;
         }
         .container {
-            background-color: #fff;
+            background-color: #fdf4e8;
             padding: 30px;
             border-radius: 8px;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -27,16 +27,16 @@
         .play-time {
             font-size: 4rem;
             font-weight: bold;
-            color: #007bff;
+            color: #313927;
             margin-bottom: 10px;
         }
         .total-time-label {
             font-size: 1.2rem;
-            color: #6c757d;
+            color: #6d715f;
             margin-bottom: 20px;
         }
         .description {
-            color: #343a40;
+            color: #313927;
             font-size: 0.9rem;
   white-space: pre-wrap;
   text-align: left;
@@ -54,29 +54,22 @@
 <!--             </svg> -->
 <!--             총 시간 -->
 <!--         </div> -->
-        <div class="description">그레텔과 헨젤은 포털을 통해 집으로 돌아왔어요.
-진짜 새엄마는 마법에서 풀려났고, 아빠도 두 남매를 따뜻하게 맞아주었죠.
-마녀의 마법은 풀려 과자의 집에 갇힌 아이들도 모두 집으로 돌아갈 수 있었어요.
-그날 이후, 헨젤과 그레텔의 용기는 마을에서 오랫동안 전해지는 전설이 되었답니다.
-그리고 숲속의 마법은 다시 조용히 잠들었어요…
-이야기끝!
-		</div>
     </div>
 
 	<script src="../../lib/jquery/dist/jquery.min.js"></script>
 	<script src="../../lib/bootstrap-5.0.2-dist/js/bootstrap.min.js"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/js-cookie/3.0.1/js.cookie.min.js"></script>
 	<script src="../../js/cookieManage.js"></script>
 	<script src="../../js/jsonManage.js"></script>
 	<script src="../../js/common.js"></script>
 	<script src="../../js/jsonData/0505.js"></script>
 	<script type="text/javascript">
 	  	$(document).ready(function() {
+			if (getCurrentPlayerPage() !== 'final.html') {
+				goCurrentPage();
+				return;
+			}
 	  	    const currentTime = getEndTime() - getStartTime();
 	  	    $(".play-time").text(timeToString(currentTime));
-  	  		if(getEndTimeCookie() == null){
-  	  			goErrorPage();
-  	  		}
   			$('#title').text(getUserName() + '님의 기록');
 	  	});
 
@@ -85,7 +78,6 @@
             $('body').css({
                 // 'transform': 'rotate(90deg)',
             });
-            $(".description").hide(); // 설명 숨기기
             $("#title").css({
                 "font-size": "3rem",
             });
