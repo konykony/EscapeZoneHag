@@ -133,7 +133,7 @@ const puzzleData = {
 const hintConData = {
 	"hint": [
 		{
-			"hint1": "<strong>헨젤의 방</strong>을 살펴보세요.",
+			"hint1": "<strong>헨젤과 그레텔의 집</strong> 곳곳을 살펴보세요.",
 			"code1": 33020158,
 			"hint2": "찾은 시계 조각마다 붙은 <strong>QR 코드</strong>를 스캔해 보세요.",
 			"code2": 22020277,

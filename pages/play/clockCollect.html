@@ -25,6 +25,7 @@
 		.clock-scanner { position: fixed; z-index: 1200; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); background: var(--game-forest); color: var(--game-cream); }
 		.clock-scanner__top { display: flex; width: min(100%, 420px); align-items: center; justify-content: space-between; }
 		.clock-scanner__title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+		.clock-scanner-status { width: min(100%, 360px); min-height: 1.5em; margin: 0; text-align: center; line-height: 1.5; }
 		.clock-scanner__close { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgb(253 244 232 / 45%); border-radius: 50%; background: transparent; color: var(--game-cream); }
 		.clock-scanner__close:focus-visible { outline: 2px solid var(--game-olive); outline-offset: 2px; }
 		.clock-viewfinder { position: relative; width: min(100%, 360px); max-height: 62vh; aspect-ratio: 4 / 5; overflow: hidden; border: 2px solid var(--game-cream); border-radius: 14px; background: #171a13; }
@@ -59,6 +60,7 @@
 			</button>
 		</div>
 		<div class="clock-viewfinder"><video id="clock-camera-video" playsinline muted aria-label="카메라 영상"></video></div>
+		<p id="clock-scanner-status" class="clock-scanner-status" role="status" aria-live="polite"></p>
 	</div>
 	<footer></footer>
 	<div id="exciting"></div>
@@ -69,6 +71,7 @@
 	<script src="../../js/common.js"></script>
 	<script src="../../js/jsonData/0505.js"></script>
 	<script src="../../js/playComm.js"></script>
+	<script src="../../lib/jsqr-1.4.0-dist/jsQR.js"></script>
 	<script src="../../js/clockCollect.js"></script>
 </body>
 </html>

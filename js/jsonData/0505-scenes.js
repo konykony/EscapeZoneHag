@@ -9,7 +9,7 @@ window.storyScenes0505 = {
       { image: '../../img/0505/storyboard/intro-01-family.png', caption: '헨젤과 그레텔은 숲 근처의 작은 집에 살았어요.', seconds: 4, motion: 'zoomIn' },
       { image: '../../img/0505/storyboard/intro-02-door.png', caption: '어느 아침, 그레텔은 헨젤을 깨우러 방으로 갔어요.', seconds: 4, motion: 'panRight' },
       { image: '../../img/0505/storyboard/intro-03-empty-room.png', caption: '하지만 헨젤은 없었어요.', seconds: 4, motion: 'panUp' },
-      { image: '../../img/0505/storyboard/intro-04-empty-clock-wall.png', caption: '헨젤뿐 아니라 벽에 걸려 있던 시계도 사라졌어요. 헨젤은 어디로 간 걸까요?', seconds: 5, focus: '60% 25%', motion: 'zoomIn' }
+      { image: '../../img/0505/storyboard/intro-04-empty-clock-wall.png', caption: '헨젤도 벽시계도 사라졌어요. 대체 무슨 일이 있었던 걸까요?', seconds: 5, focus: '60% 25%', motion: 'zoomIn' }
     ]
   },
   forest: {

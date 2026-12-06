@@ -1,7 +1,8 @@
 const CLOCK_PIECE_COUNT = 9;
 const CLOCK_PIECE_PATTERN = /^P(0[1-9])$/;
 let clockCameraStream = null;
-let clockQrDetector = null;
+let clockQrCanvas = null;
+let clockQrContext = null;
 let clockScanTimer = null;
 let clockCollectionNavigating = false;
 
@@ -27,8 +28,13 @@ function setClockStatus(message) {
 	$("#clock-status").text(message).addClass("is-visible");
 }
 
+function setClockScannerStatus(message) {
+	const status = document.getElementById("clock-scanner-status");
+	if (status && status.textContent !== message) status.textContent = message;
+}
+
 function showClockCameraFallback(message) {
-	const instruction = "휴대전화 카메라 앱으로 QR을 스캔한 뒤 표시되는 링크를 눌러 주세요.";
+	const instruction = "브라우저에서 카메라 권한을 허용하고 QR 코드를 화면 안에 맞춰 다시 시도해 주세요.";
 	const fallbackText = message ? `${message} ${instruction}` : instruction;
 	$(".clock-camera-fallback").text(fallbackText).prop("hidden", false);
 }
@@ -116,26 +122,35 @@ function stopClockCamera() {
 	$("#clock-camera-button").prop("disabled", false).attr("aria-expanded", "false").find("span").text("QR 스캔");
 }
 
-async function scanClockCameraFrame() {
-	if (!clockCameraStream || !clockQrDetector) return;
+function scanClockCameraFrame() {
+	if (!clockCameraStream || !clockQrCanvas || !clockQrContext) return;
 
 	try {
 		const video = document.getElementById("clock-camera-video");
-		if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-			const detections = await clockQrDetector.detect(video);
-			if (detections.length > 0) {
-				const pieceCode = getClockPieceCodeFromQr(detections[0].rawValue);
+		if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) {
+			const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
+			const width = Math.max(1, Math.round(video.videoWidth * scale));
+			const height = Math.max(1, Math.round(video.videoHeight * scale));
+			if (clockQrCanvas.width !== width || clockQrCanvas.height !== height) {
+				clockQrCanvas.width = width;
+				clockQrCanvas.height = height;
+			}
+			clockQrContext.drawImage(video, 0, 0, width, height);
+			const frame = clockQrContext.getImageData(0, 0, width, height);
+			const detection = window.jsQR(frame.data, width, height, { inversionAttempts: "attemptBoth" });
+			if (detection) {
+				const pieceCode = getClockPieceCodeFromQr(detection.data);
 				if (pieceCode) {
 					stopClockCamera();
 					showClockPieceResult(pieceCode);
 					return;
 				}
-				setClockStatus("시계 조각 QR 코드가 아닙니다.");
+				setClockScannerStatus("QR은 읽었지만 시계 조각 코드가 아니에요.");
 			}
 		}
 	} catch (error) {
 		stopClockCamera();
-		showClockCameraFallback("브라우저에서 QR을 읽을 수 없습니다.");
+		showClockCameraFallback("카메라 화면에서 QR을 처리하지 못했어요.");
 		return;
 	}
 
@@ -145,18 +160,21 @@ async function scanClockCameraFrame() {
 async function startClockCamera() {
 	$("#clock-status").removeClass("is-visible").empty();
 	$(".clock-camera-fallback").prop("hidden", true);
+	setClockScannerStatus("QR 코드를 화면 가운데에 맞춰 주세요.");
 	if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
 		showClockCameraFallback("이 환경에서는 브라우저 카메라를 실행할 수 없습니다.");
 		return;
 	}
-	if (!("BarcodeDetector" in window)) {
-		showClockCameraFallback("이 브라우저는 화면 안 QR 스캔을 지원하지 않습니다.");
+	if (typeof window.jsQR !== "function") {
+		showClockCameraFallback("QR 해독기를 불러오지 못했습니다.");
 		return;
 	}
 
 	$("#clock-camera-button").prop("disabled", true);
 	try {
-		clockQrDetector = new window.BarcodeDetector({ formats: ["qr_code"] });
+		clockQrCanvas = document.createElement("canvas");
+		clockQrContext = clockQrCanvas.getContext("2d", { willReadFrequently: true });
+		if (!clockQrContext) throw new Error("QR 스캔 화면을 준비하지 못했습니다.");
 		clockCameraStream = await navigator.mediaDevices.getUserMedia({
 			video: { facingMode: { ideal: "environment" } },
 			audio: false
