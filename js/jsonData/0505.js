@@ -70,11 +70,11 @@ const puzzleData = {
 		{
 			"stage": 8,
 			"title": "Tom",
-			"solution": "UP,DOWN,LEFT,RIGHT",
+			"solution": "RIGHT,UP,RIGHT,DOWN",
 			"content" : "지도대로 걸어가자 헨젤의 보관함에서 본 그림과 같은 과자집이 나타났어요. 문은 잠겨 있고, 옆에는 화살표 암호가 있어요. 규칙을 찾아 다음에 올 4개의 방향을 맞혀 문을 열어보세요.",
 			"successText": "과자집 문이 열렸어요.",
 			"lock": "inputDirection.html",
-			"imgUrl" : ""
+			"imgUrl" : "../../img/0505/puzzle08.png"
 		},
 		{
 			"stage": 9,
@@ -193,7 +193,7 @@ const hintConData = {
 			"code1": 92080153,
 			"hint2": "화살표를 <strong>네 개</strong>씩 끊어서 살펴보세요.",
 			"code2": 27080213,
-			"hint3": "다음 네 방향은 <strong>위 → 아래 → 왼쪽 → 오른쪽</strong>이에요.",
+			"hint3": "다음 네 방향은 <strong>오른쪽 → 위 → 오른쪽 → 아래</strong>예요.",
 			"code3": 51080317,
 		},
 		{
