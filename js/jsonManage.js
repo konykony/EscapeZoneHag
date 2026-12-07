@@ -38,7 +38,13 @@ function checkSolution(inputAnswer){
 			return true;
 		}
 	}else{ // 문자형인경우 문자열 내의 모든 공백 문자(띄어쓰기, 탭, 줄 바꿈 등)를 제거합니다.
-		if(puzzle.solution.replace(/\s/g, "") == inputAnswer.replace(/\s/g, "")){
+		const solution = currentStage === 4
+			? puzzle.solution.replace(/\s/g, "").toUpperCase()
+			: puzzle.solution.replace(/\s/g, "");
+		const answer = currentStage === 4
+			? inputAnswer.replace(/\s/g, "").toUpperCase()
+			: inputAnswer.replace(/\s/g, "");
+		if(solution == answer){
 			return true;
 		}
 	}

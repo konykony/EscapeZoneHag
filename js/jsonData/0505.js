@@ -149,7 +149,7 @@ const hintConData = {
 			"code3": 74030371,
 		},
 		{
-			"hint1": "<strong>헨젤의 옷 상자</strong>를 살펴보세요.",
+			"hint1": "<strong>헨젤의 옷 장</strong>을 찾아 살펴보세요.",
 			"code1": 65010145,
 			"hint2": "헨젤의 사진을 <strong>위에서 아래</strong>로 살펴보고 <strong>옷 상자</strong>와 비교해 보세요. 색깔마다 숫자가 적혀 있어요.",
 			"code2": 48010227,
