@@ -18,7 +18,7 @@ window.storyScenes0505 = {
     endLabel: '다음 문제로',
     music: '../../bgm/geoffharvey-the-magic-tree-150606.mp3',
     frames: [
-      { image: '../../img/0505/storyboard/transition-a-note-hidden.png', caption: '헨젤은 쪽지를 시계 뒤에 숨기고 서둘러 방을 나섰어요. 그때 벽시계가 떨어져 깨졌어요.', seconds: 5, motion: 'zoomIn' },
+      { image: '../../img/0505/storyboard/transition-a-note-hidden.png', caption: '헨젤은 쪽지를 벽시계 뒤에 숨긴 뒤 방을 나섰어요. 잠시 후, 벽시계가 쿵! 하고 바닥에 떨어져 조각조각 깨졌어요.', seconds: 5, motion: 'zoomIn' },
       { image: '../../img/0505/storyboard/transition-a-hansel.png', caption: '새엄마를 따라 숲으로 간 헨젤은 집으로 돌아올 길을 찾으려고 빵 부스러기를 떨어뜨렸어요.', seconds: 5, motion: 'panRight' },
       { image: '../../img/0505/storyboard/transition-a-note.png', caption: '시계를 맞춘 그레텔은 안에 숨겨진 쪽지를 발견했어요.', seconds: 4, motion: 'zoomIn' },
       { image: '../../img/0505/storyboard/transition-a-note-read.png', caption: '그레텔은 쪽지를 읽었어요. “그레텔, 새엄마가 잠깐 같이 가자고 했어. 오래 돌아오지 않으면 나를 찾아줘.”', seconds: 6, motion: 'zoomIn' },
