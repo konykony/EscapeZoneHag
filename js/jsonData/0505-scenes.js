@@ -18,7 +18,7 @@ window.storyScenes0505 = {
     endLabel: '다음 문제로',
     music: '../../bgm/geoffharvey-the-magic-tree-150606.mp3',
     frames: [
-      { image: '../../img/0505/storyboard/transition-a-note-hidden.png', caption: '헨젤은 쪽지를 벽시계 뒤에 숨긴 뒤 방을 나섰어요. 잠시 후, 벽시계가 쿵! 하고 바닥에 떨어져 조각조각 깨졌어요.', seconds: 5, motion: 'zoomIn' },
+      { image: '../../img/0505/storyboard/transition-a-note-hidden.png', caption: '헨젤이 방을 나선 뒤, 벽시계가 쿵! 하고 바닥에 떨어져 조각조각 깨졌어요.', seconds: 5, motion: 'zoomIn' },
       { image: '../../img/0505/storyboard/transition-a-hansel.png', caption: '새엄마를 따라 숲으로 간 헨젤은 집으로 돌아올 길을 찾으려고 빵 부스러기를 떨어뜨렸어요.', seconds: 5, motion: 'panRight' },
       { image: '../../img/0505/storyboard/transition-a-note.png', caption: '시계를 맞춘 그레텔은 안에 숨겨진 쪽지를 발견했어요.', seconds: 4, motion: 'zoomIn' },
       { image: '../../img/0505/storyboard/transition-a-note-read.png', caption: '그레텔은 쪽지를 읽었어요. “그레텔, 새엄마가 잠깐 같이 가자고 했어. 오래 돌아오지 않으면 나를 찾아줘.”', seconds: 6, motion: 'zoomIn' },
@@ -32,11 +32,11 @@ window.storyScenes0505 = {
     endLabel: '다음 문제로',
     music: '../../bgm/sonican-enchanted-fantasy-mystical-loop-359189.mp3',
     frames: [
-      { image: '../../img/0505/storyboard/stage5-8-01-stump.png', caption: '그루터기 틈에서 과일 수식 쪽지를 발견했어요.', seconds: 4, motion: 'zoomIn' },
-      { image: '../../img/0505/storyboard/stage5-8-02-first-lock.png', caption: '수식을 풀어 세 자리 번호를 알아냈어요. 자물쇠에 맞추자 뚜껑이 열렸어요.', seconds: 4, focus: '50% 60%', motion: 'zoomIn' },
-      { image: '../../img/0505/storyboard/stage5-8-03-map-found.png', caption: '곰·사자·토끼의 사탕 수수께끼를 풀자 작은 상자가 열리고 지도가 나왔어요.', seconds: 4, focus: '60% 54%', motion: 'zoomIn' },
-      { image: '../../img/0505/storyboard/stage5-8-04-forest-route.png', caption: '지도에서 사탕·쿠키·막대사탕 표식을 따라가자 과자집이 나타났어요.', seconds: 4, focus: '58% 45%', motion: 'panUp' },
-      { image: '../../img/0505/storyboard/stage5-8-05-arrow-door.png', caption: '문 옆 화살표 암호를 풀자 잠긴 과자집 문이 열렸어요.', seconds: 4, focus: '70% 48%', motion: 'zoomIn' }
+      { image: '../../img/0505/storyboard/stage5-8-01-stump.png', caption: '빵가루를 따라가던 그레텔은 그루터기 틈에서 수상한 쪽지를 발견했어요.', seconds: 5, motion: 'zoomIn' },
+      { image: '../../img/0505/storyboard/stage5-8-02-first-lock.png', caption: '쪽지에 숨겨진 암호를 풀자 그루터기 안에 숨겨진 상자가 나타났어요.', seconds: 5, focus: '50% 60%', motion: 'zoomIn' },
+      { image: '../../img/0505/storyboard/stage5-8-03-map-found.png', caption: '또 하나의 수수께끼를 풀자 상자가 열리고 비밀 지도가 나왔어요.', seconds: 5, focus: '60% 54%', motion: 'zoomIn' },
+      { image: '../../img/0505/storyboard/stage5-8-04-forest-route.png', caption: '그레텔은 지도를 보며 숲속 깊은 곳으로 걸어갔어요.', seconds: 5, focus: '58% 45%', motion: 'panUp' },
+      { image: '../../img/0505/storyboard/stage5-8-05-arrow-door.png', caption: '마침내 과자집에 도착한 그레텔은 문에 숨겨진 암호를 풀고 안으로 들어갔어요.', seconds: 5, focus: '70% 48%', motion: 'zoomIn' }
     ]
   },
   ending: {
