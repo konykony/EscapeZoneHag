@@ -26,7 +26,7 @@ const puzzleData = {
 			"stage": 3,
 			"title": "Tom",
 			"solution": "6041",
-			"content" : "시계 속 쪽지에는 “그레텔, 새엄마가 잠깐 같이 가자고 했어. 오래 돌아오지 않으면 나를 찾아줘.”라고 적혀 있었어요. 그레텔은 헨젤이 사진 옆 보관함에 무엇인가 넣어두었던 일을 떠올렸어요. 헨젤의 사진과 옷 상자를 살펴보고 보관함의 비밀번호를 찾아보세요.",
+			"content" : "시계 속 쪽지에는 “그레텔, 새엄마가 잠깐 같이 가자고 했어. 오래 돌아오지 않으면 나를 찾아줘.”라고 적혀 있었어요. 그레텔은 헨젤이 사진 옆 보관함에 무엇인가 넣어두었던 일을 떠올렸어요. 헨젤은 사진 속에서 <strong>머리부터 발끝</strong>까지 멋지게 차려입고 있었어요. 사진과 옷 상자를 살펴보고 보관함의 비밀번호를 찾아보세요.",
 			"successText": "헨젤의 보관함이 열렸어요. 안에 숲속 과자집 그림이 있어요.",
 			"lock": "inputNumber.html",
 			"imgUrl" : "../../img/0505/puzzle01.png"
@@ -62,7 +62,7 @@ const puzzleData = {
 			"stage": 7,
 			"title": "Tom",
 			"solution": "btn_candy_on.png,btn_cookie_on.png,btn_lollipop_on.png",
-			"content" : "상자 안에는 숲 지도가 있었어요. 그레텔은 지도에 표시된 여러 갈래 길 중 과자집으로 향하는 길을 찾아야 해요. 길에 놓인 표식을 살펴보세요.",
+			"content" : "상자 안에는 숲 지도가 있었어요. 지도를 보던 그레텔의 배에서 꼬르륵 소리가 났어요. 그레텔은 배를 문지르며 지도를 다시 들여다보았어요. 갈림길에 선 그레텔은 어느 쪽으로 가야 할까요?",
 			"successText": "과자집으로 이어지는 길을 찾았어요.",
 			"lock": "inputMap.html",
 			"imgUrl" : ""
@@ -159,7 +159,7 @@ const hintConData = {
 		{
 			"hint1": "냉장고에 붙어 있는 <strong>식재료 목록</strong>을 살펴보세요.",
 			"code1": 94040180,
-			"hint2": "<strong>그림자</strong>와 <strong>식재료 목록</strong>을 함께 살펴보세요.",
+			"hint2": "<strong>그림자</strong>마다 <strong>식재료 목록</strong>에서 알맞은 이름을 찾아, 이름의 첫 글자를 차례로 읽어 보세요.",
 			"code2": 31040295,
 			"hint3": "정답은 <strong>BREAD</strong>입니다.",
 			"code3": 36040389,
