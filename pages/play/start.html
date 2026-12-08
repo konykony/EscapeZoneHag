@@ -17,6 +17,17 @@
 			background: none;
 			padding: 10px;
 		}
+		.image-container {
+			position: relative;
+		}
+		.test-shortcut {
+			position: absolute;
+			top: 0;
+			right: 0;
+			width: 44px;
+			height: 44px;
+			opacity: 0;
+		}
 		#start-poster {
 			border-radius: 0;
 		}
@@ -61,6 +72,7 @@
     <div class="container">
         <div class="image-container">
             <img id="start-poster" src="../../img/0505/startPoster.png" class="img-fluid">
+			<a class="test-shortcut" href="../test/0505-stage-test.html" aria-label="전체 테스트 페이지"></a>
         </div>
         <div class="button-container w-100">
             <button class="btn btn-primary btn-lg btn-block btn-start start-action-button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3v14l12-7z" fill="currentColor"/></svg><span>시작</span></button>
